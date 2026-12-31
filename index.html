@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>KaaryaLekhaa</title>
+<meta name="description" content="To-do list and notes in one app. Type or speak in English, Hindi or Hinglish and it becomes a task with a date and time.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b01f27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap">
+<style>
+/* A cloth-bound ledger: coloured cover, plain pages, one bright colour for the thing to press */
+/* colours are set by the theme script below; these are the first theme, for the first moment */
+:root{--bg:#fff;--ink:#2a1214;--soft:#755558;--line:#ecd9d6;--tint:#fdf1ee;--red:#b01f27;--cover:#b01f27;--deep:#8c141b;--gold:#ffc02e;--gink:#2a1214;--on:#fff;--pale:#ffe3df;--pop:#ffd98a;--dark:#2a1214}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}input,textarea{scroll-margin-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h2{font-size:27px;line-height:1.1;font-weight:800}h3{font-size:18px;font-weight:700}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;width:100%}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 16px;font-weight:500;cursor:pointer}
+button:hover{background:var(--tint)}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--gold);border-color:var(--gold);color:var(--gink);font-weight:700}.go:hover{background:var(--gold);filter:brightness(1.08)}
+.plain{border-color:transparent;background:none;color:var(--red);padding-inline:10px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.soft{color:var(--soft)}small{font-size:15px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--cover);color:var(--on)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:12px 6px}.top h1{font-size:clamp(23px,7vw,32px);line-height:1.05;font-weight:800;flex:1 0 auto;min-width:max-content}
+#sync{font-size:15px;background:none;border:0;color:var(--pale);padding:4px 6px;text-align:right}#sync:hover{background:var(--deep)}
+#cap{display:flex;gap:8px;align-items:flex-end}#cap textarea{border:0;color:var(--ink);font-size:19px;resize:none;min-height:54px;max-height:200px;padding:12px 14px;flex:1;display:block}
+#cap button{min-height:54px}#mic{background:var(--deep);border-color:var(--deep);color:var(--on);width:54px;padding:0;flex:none}#mic[aria-pressed=true]{background:var(--gold);color:var(--gink)}
+.tb{background:var(--deep);border-color:var(--deep);color:var(--on);padding-inline:12px}.tb:hover{background:var(--deep)}#hear{padding-top:8px;font-weight:700;color:var(--pop)}body.ed #cap,body.ed #pv,body.ed #hear{display:none}body.ed .top{padding-bottom:12px}body.ed nav{position:static}
+#pv{padding-block:8px 10px}#pv .slip{background:var(--deep);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+#pv b{font-weight:700;margin-right:6px}.slip span{display:inline-block;margin-right:10px;color:var(--pop)}
+#pv button{background:none;border-color:var(--pale);color:var(--on);font-weight:400;padding-block:4px;text-align:left}#pv button:hover{background:var(--deep)}
+nav{position:sticky;top:0;z-index:5;background:var(--deep)}nav .wrap{display:flex}
+nav a{flex:1;text-align:center;color:var(--pale);text-decoration:none;padding:11px 4px;min-height:48px;font-weight:500;border-bottom:4px solid transparent}nav a[aria-current]{color:var(--on);font-weight:700;border-color:var(--gold)}
+.note-bar{background:var(--gold);color:var(--gink)}.note-bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:8px}.note-bar p{flex:1 1 220px}.note-bar button{background:var(--gink);color:var(--gold);border-color:var(--gink)}
+</style>
+<header><div class="wrap">
+<div class="top"><h1>KaaryaLekhaa</h1><button id="sync" data-act="retry">Connecting…</button><button id="lang" class="tb" data-act="lang" hidden>English</button><button id="gear" class="tb" data-act="gear" aria-label="Settings and themes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button></div>
+<form id="cap"><textarea id="box" rows="1" aria-label="New task or note" placeholder="Pay bill Friday 6pm"></textarea><button type="button" id="mic" aria-label="Speak a task" aria-pressed="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="go" id="add" disabled>Add</button></form>
+<p id="hear" role="status" hidden>Listening… speak now</p><div id="pv" aria-live="polite"></div></div></header>
+<nav aria-label="Sections"><div class="wrap"><a href="#today">Today</a><a href="#tasks">Tasks</a><a href="#notes">Notes</a><a href="#ask">Ask</a></div></nav>
+<div id="bars"></div>
+<style>
+main{padding-block:22px 110px}.head{display:flex;gap:10px 16px;align-items:end;flex-wrap:wrap;margin-bottom:14px}.head h2{flex:1 1 300px}.head .fld{flex:0 1 150px}@media(max-width:600px){.head .fld{flex:1 1 130px}}
+.fld{display:block;font-size:15px;color:var(--soft)}.fld input,.fld select,.fld textarea{color:var(--ink);font-size:16px;margin-top:2px}
+.grp{margin-top:22px}.grp h3{border-bottom:2px solid var(--red);padding-bottom:4px;display:flex;justify-content:space-between}.grp h3 span{font-weight:400;color:var(--soft)}
+.task{display:flex;align-items:flex-start;gap:4px;border-bottom:1px solid var(--line);padding-block:6px;list-style:none}
+.tick{width:44px;height:44px;flex:none;padding:0;border:0;background:none;display:grid;place-items:center}.tick i{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--soft);display:grid;place-items:center}
+.p3 .tick i{border-color:var(--red);background:color-mix(in srgb,var(--red) 20%,transparent)}.p2 .tick i{border-color:#d99100}.done .tick i{background:var(--soft);border-color:var(--soft)}.done .tick i::after{content:"";width:11px;height:6px;border:solid var(--bg);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.body{flex:1;border:0;background:none;text-align:left;padding:7px 6px;font-weight:400;border-radius:6px;overflow-wrap:anywhere}.body b{font-weight:500;display:block;line-height:1.35}.done .body b{text-decoration:line-through;color:var(--soft)}.body small{color:var(--soft)}.body small em{font-style:normal;color:var(--red);font-weight:500}
+.tl>div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px}.tl time{text-align:right;padding-top:14px;font-weight:700;line-height:1.2}.tl .cell{border-left:4px solid var(--line);padding:3px 0 3px 12px}.tl .fix .cell{border-color:var(--gold)}.tl .task{background:var(--tint);border:0;border-radius:8px;min-height:var(--h,58px);padding:6px 8px 6px 2px}
+.empty{background:var(--tint);border-radius:10px;padding:22px 18px;margin-top:8px}.empty p{max-width:56ch;margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-block:10px}.chips button{border-radius:22px;padding-inline:14px}.chips button[aria-pressed=true]{background:var(--red);color:var(--bg);border-color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:14px}.card{display:block;text-align:left;background:var(--tint);border:0;border-radius:10px;padding:14px 16px;font-weight:400;min-height:120px;overflow-wrap:anywhere;align-self:stretch}.card h3{margin-bottom:4px}.card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}.card small{color:var(--soft);display:block;margin-top:6px}
+.edtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+#nt{display:block;font-size:22px;line-height:1.35;font-weight:700;min-height:56px;padding:10px 14px;margin:0}#nx{display:block;min-height:42vh;resize:vertical;font-size:17px;line-height:1.65;padding:12px 14px;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}#mic2[aria-pressed=true]{background:var(--cover);color:var(--on)}#nst{font-size:15px;color:var(--soft);margin-top:8px;min-height:24px}
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-block:10px}.th button{padding:0 0 6px;overflow:hidden;font-size:15px;line-height:1.25;background:var(--bg)}.th button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px;font-weight:700}
+.th i{display:block;height:44px;margin-bottom:6px;position:relative}.th i::before{content:"";position:absolute;inset:26px 0 0;background:var(--pg)}.th i::after{content:"";position:absolute;right:8px;top:15px;width:26px;height:20px;border-radius:5px;background:var(--bt)}
+.hint{display:block;min-height:20px;font-size:14px}#set h3{margin-top:22px}#set h3:first-of-type{margin-top:12px}
+#out{background:var(--tint);border-radius:10px;padding:14px 18px;margin-block:12px}#out ul{padding-left:20px;margin-block:6px}
+.pick{display:flex;gap:10px;padding:8px 0;align-items:flex-start;cursor:pointer}.pick input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--cover)}
+#ans>p{font-size:21px;font-weight:700;line-height:1.3;margin-block:18px 6px;max-width:60ch}.quote{display:block;width:100%;text-align:left;font-weight:400;margin-top:8px;border:0;background:var(--tint);padding:12px 16px;overflow-wrap:anywhere}
+dialog{border:0;border-radius:12px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .fld{margin-top:10px}dialog .row{margin-top:18px}
+#toast{position:fixed;inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;margin:auto;width:fit-content;max-width:calc(100vw - 24px);background:var(--dark);color:#fff;border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:8px;align-items:center;min-height:52px;z-index:20;border:1px solid #fff3}#toast button{color:#ffd98a;background:none;border:0;font-weight:700}
+</style>
+<main class="wrap" id="view"><p class="soft">Opening your lists…</p></main>
+<dialog id="dlg" aria-labelledby="dh"><form id="ed"><h2 id="dh">Edit task</h2>
+<label class="fld">Task<input id="e-title" required maxlength="300"></label>
+<div class="two"><label class="fld">Date<input id="e-due" type="date"></label><label class="fld">Time (24-hour)<input id="e-time" class="hm" inputmode="numeric" maxlength="8" placeholder="HH:MM" autocomplete="off"><span class="hint"></span></label>
+<label class="fld ph">Remind me by<select id="e-alert"><option value="">As in settings</option><option value="notify">Notification</option><option value="alarm">Alarm</option><option value="off">No reminder</option></select></label><label class="fld ph">Remind at<input id="e-remind" class="hm" inputmode="numeric" maxlength="8" placeholder="HH:MM" autocomplete="off"><span class="hint"></span></label>
+<label class="fld">Priority<select id="e-pri"><option value="0">Normal</option><option value="3">High</option><option value="2">Important</option><option value="1">Low</option></select></label>
+<label class="fld">Repeats<select id="e-rep"><option value="">Never</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
+<label class="fld">Takes (minutes)<input id="e-min" type="number" min="5" max="1440" inputmode="numeric" placeholder="Guessed"></label><label class="fld">Tags<input id="e-tags" placeholder="home, work"></label></div>
+<label class="fld">Details<textarea id="e-notes" rows="3"></textarea></label>
+<div class="row"><button class="go">Save</button><button type="button" data-act="close">Cancel</button><span style="flex:1"></span><button type="button" class="plain" data-act="del">Delete</button></div></form></dialog>
+<dialog id="set" aria-labelledby="sh"><h2 id="sh">Settings</h2>
+<h3>Theme</h3><div class="th" id="themes"></div><div class="chips" id="modes"></div>
+<div id="acc" hidden><h3>Sync</h3><p id="a-who"></p><div class="row" style="margin-top:8px"><button class="go" id="a-in" data-act="signin">Sign in with Google</button><button id="a-out" data-act="signout">Sign out</button></div></div>
+<div class="ph"><h3>Reminders</h3><p id="c-state"></p><button class="go" id="c-allow" data-act="allow" style="margin-top:8px">Turn on notifications</button><button class="go" id="c-full" data-act="full" style="margin-top:8px">Let alarms open on the lock screen</button>
+<label class="fld" style="margin-top:12px">Remind me by<select id="c-kind"><option value="notify">Notification</option><option value="alarm">Alarm that rings until I stop it</option></select></label>
+<div class="two"><label class="fld">Minutes before the task<input id="c-lead" type="number" inputmode="numeric" min="0" max="1440"></label>
+<label class="fld">Daily list at<input id="c-daily" class="hm" inputmode="numeric" maxlength="8" placeholder="HH:MM" autocomplete="off"><span class="hint"></span></label></div>
+<p class="soft"><small>Leave the daily time empty to turn that list off. You can give any task its own reminder time and type by opening it.</small></p>
+<div class="row"><button data-act="test">Test notification</button><button data-act="testalarm">Test alarm</button></div>
+<p class="soft" style="margin-top:12px"><small>If reminders come late or alarms do not open on a locked phone, open your phone’s Settings, Apps, KaaryaLekhaa. Set Battery to “Unrestricted” or “No restrictions”, and allow “Show on lock screen” if it is listed.</small></p></div>
+<div class="row"><button class="go" data-act="setclose">Close</button></div></dialog>
+<dialog id="rs" aria-labelledby="rh"><h2 id="rh">Restore this backup?</h2><p id="r-what" style="margin-top:10px"></p>
+<div class="row" style="flex-direction:column;align-items:stretch"><button class="go" data-act="rmerge">Add it to what is here</button><button data-act="rreplace">Replace everything here</button><button class="plain" data-act="rclose">Cancel</button></div>
+<p class="soft" style="margin-top:10px"><small>Adding keeps your current items. Where the same item is in both, the newer one stays.</small></p></dialog>
+<input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+<div id="toast" role="status" hidden></div>
+<script src="smart.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site.js"></script>
+<script src="app.js"></script>
+</body></html>
